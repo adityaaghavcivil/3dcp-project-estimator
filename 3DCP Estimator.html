@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3DCP Project Estimator Pro</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151922;
+      --surface-2: #1c222e;
+      --border: #273042;
+      --text: #eef2f7;
+      --muted: #8f9bb3;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.75rem 1rem 3rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    header h1 span {
+      color: var(--accent);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .card h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      background: var(--bg);
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.55rem 0.5rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; }
+
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+      margin-top: 0.8rem;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 560px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    label span.unit {
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .hint-box {
+      margin-top: 0.85rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 0.6rem 0.8rem;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.45;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .pill-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .pill-toggle button.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    .kpi.highlight {
+      grid-column: 1 / -1;
+      border-color: rgba(249, 115, 22, 0.45);
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), transparent);
+    }
+
+    .kpi .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .kpi .value {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi.highlight .value {
+      font-size: 1.9rem;
+      color: var(--accent);
+    }
+
+    .kpi .sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .status {
+      margin-top: 0.9rem;
+      font-size: 0.79rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      line-height: 1.4;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--ok);
+    }
+
+    .status.warn {
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: var(--warn);
+    }
+
+    .status.danger {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1><span>3DCP</span> Project Estimator</h1>
+        <p>Hollow-wall aware print time, material batching, pump flow rate & cost estimator.</p>
+      </div>
+      <div class="badge">GitHub Pages Ready</div>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: INPUTS -->
+      <div>
+        <!-- Geometry Mode Card -->
+        <section class="card">
+          <h2>1. Geometry Input Mode</h2>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-mode="toolpath">Toolpath Length</button>
+            <button type="button" class="tab-btn" data-mode="footprint">Wall Footprint (CAD)</button>
+            <button type="button" class="tab-btn" data-mode="volume">Structure Volume (Revit)</button>
+          </div>
+
+          <!-- Mode 1: Toolpath -->
+          <div class="mode-panel active" id="panel-toolpath">
+            <div class="field-grid">
+              <div class="field">
+                <label for="tpLength">Total Extrusion Length <span class="unit">m</span></label>
+                <input type="number" id="tpLength" value="250" min="0" step="1" />
+              </div>
+              <div class="field">
+                <label for="tpTravel">Known Travel Distance <span class="unit">m (opt.)</span></label>
+                <input type="number" id="tpTravel" value="0" min="0" step="1" />
+              </div>
+            </div>
+            <div class="dropzone" id="gcodeDrop">
+              Drag & drop a <strong>.gcode / .nc</strong> file here (or click to browse) to auto-extract toolpath length
+              <input type="file" id="gcodeFile" accept=".gcode,.nc,.txt" hidden />
+            </div>
+          </div>
+
+          <!-- Mode 2: Wall Footprint -->
+          <div class="mode-panel" id="panel-footprint">
+            <div class="field-grid">
+              <div class="field">
+                <label for="fpLength">Wall Centreline Length <span class="unit">m</span></label>
+                <input type="number" id="fpLength" value="18" min="0" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="fpHeight">Total Wall Height <span class="unit">m</span></label>
+                <input type="number" id="fpHeight" value="3.0" min="0.1" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="fpWallType">Wall Shell Configuration</label>
+                <select id="fpWallType">
+                  <option value="1">Single-Shell (1 pass)</option>
+                  <option value="2" selected>Double-Shell Hollow (Outer + Inner)</option>
+                  <option value="2_infill">Double-Shell + Infill Bracing</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fpInfillMult">Infill / Turn Multiplier <span class="unit">×</span></label>
+                <input type="number" id="fpInfillMult" value="1.35" min="1" max="3" step="0.05" />
+              </div>
+            </div>
+            <div class="hint-box" id="fpHint">
+              Accounts for outer and inner perimeter shells only (hollow cavity excluded). Total layers computed as Wall Height ÷ Bead Height.
+            </div>
+          </div>
+
+          <!-- Mode 3: Volume -->
+          <div class="mode-panel" id="panel-volume">
+            <div class="field-grid">
+              <div class="field">
+                <label for="volGross">CAD / Revit Wall Volume <span class="unit">m³</span></label>
+                <input type="number" id="volGross" value="10.8" min="0" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="volMode">Volume Interpretation</label>
+                <select id="volMode">
+                  <option value="hollow" selected>Gross Envelope (Convert to Hollow Shell)</option>
+                  <option value="net">Net Concrete Volume (Already Solid/Shell)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="volWallThick">Total Revit Wall Thickness <span class="unit">mm</span></label>
+                <input type="number" id="volWallThick" value="200" min="20" step="10" />
+              </div>
+              <div class="field">
+                <label for="volShells">Number of Shells (Outer + Inner)</label>
+                <select id="volShells">
+                  <option value="1">1 Shell (Single Wall)</option>
+                  <option value="2" selected>2 Shells (Hollow Double Wall)</option>
+                  <option value="3">3 Shells</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="volInfillMult">Internal Infill Web Factor (on Shell Volume) <span class="unit">×</span></label>
+                <input type="number" id="volInfillMult" value="1.0" min="1" max="2.5" step="0.05" />
+              </div>
+            </div>
+            <div class="hint-box" id="volHint">
+              Shell fraction = (Shells × Bead Width) ÷ Total Wall Thickness.
+            </div>
+          </div>
+        </section>
+
+        <!-- Process & Bead Card -->
+        <section class="card">
+          <h2>
+            <span>2. Print Process & Bead Cross-Section</span>
+            <span class="pill-toggle" id="beadToggle">
+              <button type="button" data-bead="rect" class="active">Rectangular</button>
+              <button type="button" data-bead="stadium">Stadium / Oval</button>
+            </span>
+          </h2>
+          <div class="field-grid">
+            <div class="field">
+              <label for="speed">Print Speed <span class="unit">mm/min</span></label>
+              <input type="number" id="speed" value="7200" min="60" step="100" />
+            </div>
+            <div class="field">
+              <label for="travelSpeed">Travel Speed (G0) <span class="unit">mm/min</span></label>
+              <input type="number" id="travelSpeed" value="15000" min="60" step="500" />
+            </div>
+            <div class="field">
+              <label for="height">Bead / Layer Height <span class="unit">mm</span></label>
+              <input type="number" id="height" value="20" min="1" step="1" />
+            </div>
+            <div class="field">
+              <label for="width">Avg. Extruded Width <span class="unit">mm</span></label>
+              <input type="number" id="width" value="40" min="1" step="1" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Material & Site Allowances -->
+        <section class="card">
+          <h2>3. Material, Wastage & Timing Adjustments</h2>
+          <div class="field-grid">
+            <div class="field">
+              <label for="density">Fresh Mix Density <span class="unit">kg/m³</span></label>
+              <input type="number" id="density" value="2150" min="500" step="10" />
+            </div>
+            <div class="field">
+              <label for="wbRatio">Water-to-Binder Ratio (w/b) <span class="unit">approx.</span></label>
+              <input type="number" id="wbRatio" value="0.32" min="0.1" max="0.8" step="0.01" />
+            </div>
+            <div class="field full">
+              <label for="wastage">Wastage, Purge & Hose Priming Buffer <span class="unit" id="wastageLabel">15%</span></label>
+              <input type="range" id="wastage" min="0" max="40" value="15" step="1" />
+            </div>
+            <div class="field">
+              <label for="travelOverhead">Non-Print Travel Overhead <span class="unit">%</span></label>
+              <input type="number" id="travelOverhead" value="10" min="0" max="100" step="1" />
+            </div>
+            <div class="field">
+              <label for="layerDwell">Min. Layer Cooling Dwell <span class="unit">sec/layer</span></label>
+              <input type="number" id="layerDwell" value="0" min="0" max="300" step="5" />
+            </div>
+            <div class="field">
+              <label for="batchSize">Pan Mixer Batch Capacity <span class="unit">kg</span></label>
+              <input type="number" id="batchSize" value="100" min="10" step="5" />
+            </div>
+            <div class="field">
+              <label for="openTime">Mix Open Time Limit <span class="unit">mins</span></label>
+              <input type="number" id="openTime" value="45" min="10" step="5" />
+            </div>
+            <div class="field full">
+              <label for="cost">Estimated Mix Cost <span class="unit">₹ / m³</span></label>
+              <input type="number" id="cost" value="9500" min="0" step="100" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: OUTPUTS -->
+      <aside>
+        <section class="card" style="position: sticky; top: 1.25rem;">
+          <h2>Project Telemetry & Estimates</h2>
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="label">Total Print Time</div>
+              <div class="value" id="outTime">--</div>
+              <div class="sub" id="outTimeBreak">Extrusion: -- | Travel/Dwell: --</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Gross Material Needed</div>
+              <div class="value" id="outMass">--</div>
+              <div class="sub" id="outNetMass">Net: --</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Total Wet Volume</div>
+              <div class="value" id="outVol">--</div>
+              <div class="sub" id="outLitres">-- L</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Pump Flow Rate</div>
+              <div class="value" id="outFlow">--</div>
+              <div class="sub" id="outFlowKg">-- kg/min</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Mixer Batches</div>
+              <div class="value" id="outBatches">--</div>
+              <div class="sub" id="outBatchNote">@ -- kg / batch</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Effective Toolpath</div>
+              <div class="value" id="outPath">--</div>
+              <div class="sub" id="outLayers">Layers: --</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Est. Material Cost</div>
+              <div class="value" id="outCost">--</div>
+              <div class="sub" id="outDryWater">Dry: -- | Water: --</div>
+            </div>
+          </div>
+
+          <div id="statusBox" class="status">Ready to calculate.</div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="resetBtn">Reset</button>
+            <button type="button" class="btn primary" id="copyBtn">Copy Summary</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = "toolpath";
+    let beadShape = "rect";
+    const el = (id) => document.getElementById(id);
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".mode-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        el(`panel-${currentMode}`).classList.add("active");
+        calculate();
+      });
+    });
+
+    // Bead cross-section toggle
+    document.querySelectorAll("#beadToggle button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#beadToggle button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        beadShape = btn.dataset.bead;
+        calculate();
+      });
+    });
+
+    // Wastage slider label
+    el("wastage").addEventListener("input", () => {
+      el("wastageLabel").textContent = `${el("wastage").value}%`;
+      calculate();
+    });
+
+    // G-code Parser
+    const dropzone = el("gcodeDrop");
+    const fileInput = el("gcodeFile");
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) parseGcode(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) parseGcode(fileInput.files[0]);
+    });
+
+    function parseGcode(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const lines = e.target.result.split(/\r?\n/);
+        let x = 0, y = 0, z = 0, prevE = 0;
+        let printMm = 0, travelMm = 0;
+        for (const raw of lines) {
+          const line = raw.split(";")[0].trim();
+          if (!line) continue;
+          const cmd = line.match(/^(G0|G1|G2|G3)\b/i);
+          if (!cmd) continue;
+          const mx = line.match(/X(-?\d+(\.\d+)?)/i);
+          const my = line.match(/Y(-?\d+(\.\d+)?)/i);
+          const mz = line.match(/Z(-?\d+(\.\d+)?)/i);
+          const me = line.match(/E(-?\d+(\.\d+)?)/i);
+          const nx = mx ? parseFloat(mx[1]) : x;
+          const ny = my ? parseFloat(my[1]) : y;
+          const nz = mz ? parseFloat(mz[1]) : z;
+          const dist = Math.hypot(nx - x, ny - y, nz - z);
+          const isPrint = cmd[1].toUpperCase() !== "G0" && (!me || parseFloat(me[1]) > prevE);
+          if (isPrint) printMm += dist; else travelMm += dist;
+          x = nx; y = ny; z = nz;
+          if (me) prevE = parseFloat(me[1]);
+        }
+        el("tpLength").value = (printMm / 1000).toFixed(1);
+        el("tpTravel").value = (travelMm / 1000).toFixed(1);
+        dropzone.innerHTML = `Loaded <strong>${file.name}</strong> — ${(printMm / 1000).toFixed(1)} m extrusion, ${(travelMm / 1000).toFixed(1)} m travel`;
+        calculate();
+      };
+      reader.readAsText(file);
+    }
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.round(sec % 60);
+      if (h > 0) return `${h}h ${m}m`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function calculate() {
+      // Convert mm/min -> m/s: (mm/min) / 1000 / 60
+      const vPrint = Math.max(1, parseFloat(el("speed").value) || 7200) / 60000;
+      const vTravel = Math.max(1, parseFloat(el("travelSpeed").value) || 15000) / 60000;
+      const hMm = Math.max(1, parseFloat(el("height").value) || 20);
+      const wMm = Math.max(1, parseFloat(el("width").value) || 40);
+      const h = hMm / 1000;
+      const w = wMm / 1000;
+
+      const area = beadShape === "rect"
+        ? h * w
+        : (Math.max(0, w - h) * h) + (Math.PI * Math.pow(h / 2, 2));
+
+      const rho = parseFloat(el("density").value) || 2150;
+      const wb = parseFloat(el("wbRatio").value) || 0.32;
+      const wastage = (parseFloat(el("wastage").value) || 0) / 100;
+      const travelOH = (parseFloat(el("travelOverhead").value) || 0) / 100;
+      const dwellPerLayer = parseFloat(el("layerDwell").value) || 0;
+      const batchSize = Math.max(1, parseFloat(el("batchSize").value) || 100);
+      const openTimeMin = parseFloat(el("openTime").value) || 45;
+      const costPerM3 = parseFloat(el("cost").value) || 0;
+
+      let L = 0;
+      let travelDist = 0;
+      let layers = 0;
+
+      if (currentMode === "toolpath") {
+        L = Math.max(0, parseFloat(el("tpLength").value) || 0);
+        travelDist = Math.max(0, parseFloat(el("tpTravel").value) || 0);
+      } else if (currentMode === "footprint") {
+        const wallLen = Math.max(0, parseFloat(el("fpLength").value) || 0);
+        const wallH = Math.max(0, parseFloat(el("fpHeight").value) || 0);
+        const cfg = el("fpWallType").value;
+        const infillMult = Math.max(1, parseFloat(el("fpInfillMult").value) || 1);
+        layers = Math.ceil((wallH * 1000) / hMm);
+        const shells = cfg === "1" ? 1 : 2;
+        const factor = cfg === "2_infill" ? infillMult : 1;
+        L = wallLen * shells * factor * layers;
+        el("fpHint").textContent = `Hollow calculation: ${wallLen} m × ${shells} shell(s) × ${factor.toFixed(2)} factor × ${layers} layers = ${L.toFixed(1)} m linear toolpath.`;
+      } else {
+        const vGross = Math.max(0, parseFloat(el("volGross").value) || 0);
+        const volMode = el("volMode").value;
+        const tWallMm = Math.max(wMm, parseFloat(el("volWallThick").value) || 200);
+        const shells = parseInt(el("volShells").value, 10) || 2;
+        const infillMult = Math.max(1, parseFloat(el("volInfillMult").value) || 1);
+
+        let vNet = vGross;
+        if (volMode === "hollow") {
+          const shellRatio = Math.min(1, (shells * wMm) / tWallMm);
+          vNet = Math.min(vGross, vGross * shellRatio * infillMult);
+          el("volHint").textContent = `Shell ratio: (${shells} × ${wMm} mm) ÷ ${tWallMm} mm = ${(shellRatio * 100).toFixed(1)}% hollow shell factor (× ${infillMult.toFixed(2)} infill). Net concrete ≈ ${vNet.toFixed(2)} m³.`;
+        } else {
+          el("volHint").textContent = `Using ${vGross.toFixed(2)} m³ directly as net printable concrete volume.`;
+        }
+        L = area > 0 ? vNet / area : 0;
+      }
+
+      const netVolM3 = L * area;
+      const grossVolM3 = netVolM3 * (1 + wastage);
+      const netMassKg = netVolM3 * rho;
+      const grossMassKg = grossVolM3 * rho;
+
+      const extrudeTimeSec = L / vPrint;
+      const explicitTravelSec = travelDist / vTravel;
+      const overheadTimeSec = explicitTravelSec > 0 ? explicitTravelSec : extrudeTimeSec * travelOH;
+      const dwellTimeSec = layers * dwellPerLayer;
+      const totalTimeSec = extrudeTimeSec + overheadTimeSec + dwellTimeSec;
+
+      const flowM3PerSec = area * vPrint;
+      const flowLPerMin = flowM3PerSec * 1000 * 60;
+      const flowKgPerMin = flowM3PerSec * rho * 60;
+
+      const batches = Math.ceil(grossMassKg / batchSize);
+      const estCost = grossVolM3 * costPerM3;
+
+      const approxWaterKg = grossMassKg * (wb / (1 + wb)) * 0.55;
+      const approxDryKg = Math.max(0, grossMassKg - approxWaterKg);
+
+      el("outTime").textContent = formatTime(totalTimeSec);
+      el("outTimeBreak").textContent = `Extrude: ${formatTime(extrudeTimeSec)} | Travel/Dwell: ${formatTime(overheadTimeSec + dwellTimeSec)}`;
+      el("outMass").textContent = `${grossMassKg.toFixed(0)} kg`;
+      el("outNetMass").textContent = `Net: ${netMassKg.toFixed(0)} kg`;
+      el("outVol").textContent = `${grossVolM3.toFixed(3)} m³`;
+      el("outLitres").textContent = `${(grossVolM3 * 1000).toFixed(0)} L`;
+      el("outFlow").textContent = `${flowLPerMin.toFixed(2)} L/min`;
+      el("outFlowKg").textContent = `${flowKgPerMin.toFixed(1)} kg/min`;
+      el("outBatches").textContent = `${batches} ${batches === 1 ? "batch" : "batches"}`;
+      el("outBatchNote").textContent = `@ ${batchSize} kg / batch`;
+      el("outPath").textContent = `${L.toFixed(0)} m`;
+      el("outLayers").textContent = layers > 0 ? `Layers: ${layers}` : `Shape: ${beadShape === "rect" ? "Rect" : "Oval"}`;
+      el("outCost").textContent = `₹${Math.round(estCost).toLocaleString("en-IN")}`;
+      el("outDryWater").textContent = `Dry: ~${approxDryKg.toFixed(0)} kg | Water: ~${approxWaterKg.toFixed(0)} L`;
+
+      const status = el("statusBox");
+      const totalMins = totalTimeSec / 60;
+      if (totalMins > openTimeMin * 1.5) {
+        status.className = "status danger";
+        status.textContent = `Continuous print (${totalMins.toFixed(0)} min) significantly exceeds mix open time (${openTimeMin} min). Plan staged batching and hose flush cycles.`;
+      } else if (totalMins > openTimeMin) {
+        status.className = "status warn";
+        status.textContent = `Print time (${totalMins.toFixed(0)} min) exceeds your ${openTimeMin} min open-time limit — split into multiple mixer batches.`;
+      } else {
+        status.className = "status";
+        status.textContent = `OK: Print fits within your ${openTimeMin} min open-time window (${flowLPerMin.toFixed(2)} L/min required pump flow).`;
+      }
+    }
+
+    document.querySelectorAll("input, select").forEach(inp => {
+      if (inp.type !== "file") inp.addEventListener("input", calculate);
+    });
+
+    el("resetBtn").addEventListener("click", () => {
+      location.reload();
+    });
+
+    el("copyBtn").addEventListener("click", () => {
+      const summary = [
+        "3DCP Project Estimate",
+        `Mode: ${currentMode.toUpperCase()}`,
+        `Total Print Time: ${el("outTime").textContent}`,
+        `Total Material: ${el("outMass").textContent} (${el("outVol").textContent})`,
+        `Pump Flow Rate: ${el("outFlow").textContent} (${el("outFlowKg").textContent})`,
+        `Batches: ${el("outBatches").textContent}`,
+        `Est. Material Cost: ${el("outCost").textContent}`
+      ].join("\n");
+      navigator.clipboard.writeText(summary);
+      el("copyBtn").textContent = "Copied!";
+      setTimeout(() => (el("copyBtn").textContent = "Copy Summary"), 1500);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
